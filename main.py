@@ -24,7 +24,12 @@ app.add_middleware(
 # loading everything once at startup
 tokenizer = AutoTokenizer.from_pretrained(REPO)
 model = AutoModelForSequenceClassification.from_pretrained(REPO, trust_remote_code=True).eval()
-id2label = {int(k): v for k, v in model.config.id2label.items()}
+PRETTY = {"ibromyalgia": "Fibromyalgia", "gerd": "GERD", "hiv infection": "HIV Infection"}
+
+def pretty(label: str) -> str:
+    return PRETTY.get(label.lower(), label.title())
+
+id2label = {int(k): pretty(v) for k, v in model.config.id2label.items()}
 cal = XGBClassifier()
 cal.load_model(hf_hub_download(REPO, "xgb_calibrator.json"))
 
